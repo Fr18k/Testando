@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quer namorar comigo?</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(135deg, #f6d365, #fda085);
+    height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+  }
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    width: min(400px, 90%);
+    height: 300px;
+    position: relative;
+    overflow: hidden;
+  }
+  h1 { margin-top: 0; }
+  .buttons {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+  }
+  button {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .yes { background: #4CAF50; color: white; }
+  .no {
+    background: #f44336;
+    color: white;
+    position: absolute;
+  }
+  .msg {
+    display: none;
+    font-size: 1.3rem;
+    color: #444;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .msg.show { display: flex; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>Você aceita namorar comigo?</h1>
+    <div class="buttons">
+      <button class="yes" id="yesBtn">Sim ❤️</button>
+      <button class="no" id="noBtn">Não 😅</button>
+    </div>
+    <div class="msg" id="msg">💖 Você disse SIM! Eu te amo 💖</div>
+  </div>
+
+  <!-- Biblioteca de confete -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Som fofo -->
+  <audio id="sound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_d1d56d3fa1.mp3?filename=success-1-6297.mp3"></audio>
+
+<script>
+(function () {
+  const card = document.getElementById('card');
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const msg = document.getElementById('msg');
+  const sound = document.getElementById('sound');
+
+  function moveNoRandomly() {
+    const rect = card.getBoundingClientRect();
+    const padding = 16;
+    const maxX = rect.width - noBtn.offsetWidth - padding;
+    const maxY = rect.height - noBtn.offsetHeight - 80;
+    const x = Math.random() * maxX + padding;
+    const y = Math.random() * maxY + 24;
+    noBtn.style.left = `${x}px`;
+    noBtn.style.bottom = `${y}px`;
+  }
+
+  // Mouse
+  noBtn.addEventListener('mouseenter', moveNoRandomly);
+  // Mobile
+  noBtn.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    moveNoRandomly();
+  }, { passive: false });
+  // Clique inesperado
+  noBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    moveNoRandomly();
+  });
+
+  yesBtn.addEventListener('click', function () {
+    msg.classList.add('show');
+    yesBtn.style.display = 'none';
+    noBtn.style.display = 'none';
+    sound.play();
+    // Soltar confetes por 2 segundos
+    const duration = 2 * 1000;
+    const end = Date.now() + duration;
+    (function frame() {
+      confetti({
+        particleCount: 5,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 }
+      });
+      confetti({
+        particleCount: 5,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 }
+      });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+  });
+})();
+</script>
+</body>
+</html>
